@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeatCost Pro | Система управления расчетами</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <nav class="tab-nav">
+            <button class="tab-btn active" data-tab="calc-tab">Калькулятор</button>
+            <button class="tab-btn" data-tab="nom-tab">Номенклатура</button>
+            <button class="tab-btn" data-tab="archive-tab">Архив расчетов</button>
+            <button class="tab-btn" data-tab="settings-tab">Настройки</button>
+        </nav>
+
+        <!-- Вкладка Калькулятор -->
+        <div id="calc-tab" class="tab-content active">
+            <header class="glass-header">
+                <div class="logo">
+                    <span class="icon">🥩</span>
+                    <h1>MeatCost <span class="accent">Pro</span></h1>
+                </div>
+                <div class="header-actions">
+                    <input type="text" id="product-name" placeholder="Наименование продукта..." class="glass-input title-input">
+                    <button id="new-calc-btn" class="secondary-btn" style="padding: 12px 20px;">Новый расчет</button>
+                    <button id="save-btn" class="primary-btn">Сохранить расчет</button>
+                </div>
+            </header>
+
+            <main class="dashboard">
+                <section class="config-panel">
+                    <!-- Основное сырье -->
+                    <div class="glass-card" id="raw-section">
+                        <div class="card-header">
+                            <h2>основное сырье</h2>
+                            <button class="add-row-btn" data-type="raw">+ Добавить</button>
+                        </div>
+                        <div class="rows-container" id="raw-rows"></div>
+                    </div>
+
+                    <!-- Вспомогательные материалы -->
+                    <div class="glass-card" id="aux-section">
+                        <div class="card-header">
+                            <h2>вспомогательные материалы</h2>
+                            <button class="add-row-btn" data-type="aux">+ Добавить</button>
+                        </div>
+                        <div class="rows-container" id="aux-rows"></div>
+                    </div>
+
+                    <!-- Упаковка -->
+                    <div class="glass-card" id="pkg-section">
+                        <div class="card-header">
+                            <h2>упаковка</h2>
+                            <button class="add-row-btn" data-type="pkg">+ Добавить</button>
+                        </div>
+                        <div class="rows-container" id="pkg-rows"></div>
+                    </div>
+
+                    <div class="grid-sections">
+                        <div class="glass-card">
+                            <h3>Прочие затраты</h3>
+                            <div class="input-group">
+                                <label>ЗП, Энергия и др. (BYN/кг ГП)</label>
+                                <input type="number" id="other-cost" value="0" class="glass-input calc-trigger" step="0.01">
+                            </div>
+                        </div>
+                        <div class="glass-card yield-card">
+                            <h3>Выход продукта (%)</h3>
+                            <div class="input-group">
+                                <input type="number" id="yield-percent" value="100" class="glass-input highlight calc-trigger">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="results-panel">
+                    <div class="sticky-results glass-card results-compact">
+                        <h2>Итоги расчета</h2>
+                        <div class="result-item mini">
+                            <span>Сырье (всего):</span>
+                            <span id="res-raw-cost">0.00 BYN</span>
+                        </div>
+                        <div class="result-item mini">
+                            <span>Вспом. мат-лы:</span>
+                            <span id="res-aux-cost">0.00 BYN</span>
+                        </div>
+                        <div class="result-item mini">
+                            <span>Упаковка:</span>
+                            <span id="res-pkg-cost">0.00 BYN</span>
+                        </div>
+                        <div class="result-item mini">
+                            <span>Вес сырья:</span>
+                            <span id="res-raw-weight">0.00 кг</span>
+                        </div>
+                        <div class="result-item mini">
+                            <span>Вес ГП:</span>
+                            <span id="res-final-weight">0.00 кг</span>
+                        </div>
+                        <div class="result-item total">
+                            <span>Себестоимость:</span>
+                            <span id="res-cost-per-kg" class="price">0.00 BYN</span>
+                        </div>
+                        <div class="result-item mini">
+                            <span>Итого затрат:</span>
+                            <span id="res-total-cost">0.00 BYN</span>
+                        </div>
+                        <button id="print-btn" class="secondary-btn" style="width: 100%; margin-top: 15px;">Печать калькуляции</button>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- Вкладка Архив -->
+        <div id="archive-tab" class="tab-content">
+            <div class="glass-card">
+                <h2>Архив расчетов</h2>
+                <div id="history-list" class="archive-grid">
+                    <!-- Сюда попадут сохраненные расчеты -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Вкладка Номенклатура -->
+        <div id="nom-tab" class="tab-content">
+            <div class="glass-card">
+                <h2>Управление Номенклатурой</h2>
+                <form id="nom-form" class="nom-form">
+                    <input type="text" id="nom-name" placeholder="Название..." class="glass-input" required>
+                    <input type="number" id="nom-price" placeholder="Цена (BYN)..." class="glass-input" step="0.01" required>
+                    <select id="nom-unit" class="glass-input">
+                        <option value="кг">кг</option>
+                        <option value="г">г</option>
+                        <option value="м">м</option>
+                        <option value="шт">шт</option>
+                    </select>
+                    <select id="nom-category" class="glass-input">
+                        <option value="raw">Основное сырье</option>
+                        <option value="aux">Вспом. материалы</option>
+                        <option value="pkg">Упаковка</option>
+                    </select>
+                    <button type="submit" class="primary-btn">Добавить</button>
+                </form>
+                
+                <table class="nom-table">
+                    <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Ед.изм</th>
+                            <th>Категория</th>
+                            <th>Цена</th>
+                            <th>Действие</th>
+                        </tr>
+                    </thead>
+                    <tbody id="nom-list"></tbody>
+                </table>
+            </div>
+        </div>
+        <!-- Вкладка Настройки -->
+        <div id="settings-tab" class="tab-content">
+            <div class="glass-card">
+                <h2>Настройки приложения</h2>
+                <div class="input-group" style="margin-top: 20px;">
+                    <label>Название предприятия (для печатных форм):</label>
+                    <input type="text" id="setting-company" class="glass-input" style="width: 100%; margin-top: 8px;" placeholder="Введите название...">
+                    <button id="save-settings-btn" class="primary-btn" style="margin-top: 15px;">Сохранить настройки</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Блок только для печати -->
+    <div id="print-template" class="print-only">
+        <div class="print-header">
+            <div class="print-header-top">
+                <div class="company-info-block">
+                    <div class="company-placeholder" id="p-company-name">ООО "МЯСОПЕРЕРАБОТКА"</div>
+                    <div class="print-date-line">Дата: <span id="p-date">---</span></div>
+                </div>
+                <div class="approved-block">
+                    УТВЕРЖДАЮ<br>
+                    Директор _________ / _________ /<br>
+                    "___" _________ 202_ г.
+                </div>
+            </div>
+            <h1 class="print-title">ПЛАНОВАЯ КАЛЬКУЛЯЦИЯ</h1>
+            <div class="print-product-box">
+                <div class="print-product-info">
+                    <strong>Наименование продукции:</strong><br>
+                    <span id="p-product-name">---</span>
+                </div>
+                <div class="print-yield-box">
+                    ВЫХОД:<br>
+                    <span id="p-yield">100</span>%
+                </div>
+            </div>
+        </div>
+
+        <div id="print-sections">
+            <!-- Сюда JS вставит таблицы -->
+        </div>
+
+        <div class="print-summary">
+            <div class="print-summary-row other-costs-line">
+                <span>Прочие затраты на 1 кг ГП:</span>
+                <span><span id="p-other-costs">0.00</span> BYN</span>
+            </div>
+            <div class="print-summary-row total-price">
+                <strong>ИТОГО СЕБЕСТОИМОСТЬ (на 1 кг ГП):</strong>
+                <span id="p-final-cost">0.00 BYN</span>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="main.js"></script>
+</body>
+</html>
